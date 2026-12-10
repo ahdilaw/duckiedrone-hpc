@@ -1,0 +1,52 @@
+{
+  "release": "0.1.0-rc.1",
+  "status": "initial image upload reported successful; provenance, redistribution review and clean install pending",
+  "platform": "Linux x86_64 (expected; verify against image metadata)",
+  "observed_apptainer": "1.4.5-2.el9",
+  "distribution": "ente",
+  "images": [
+    {
+      "file": "dashboard-fast.sif",
+      "reported_size": "507M"
+    },
+    {
+      "file": "drivers.sif",
+      "reported_size": "860M",
+      "observed_source": "docker://duckietown/dt-duckiebot-interface:ente-amd64"
+    },
+    {
+      "file": "dtps.sif",
+      "reported_size": "92M"
+    },
+    {
+      "file": "dt-ros2-commons.sif",
+      "reported_size": "932M"
+    },
+    {
+      "file": "dt-ros2-core.sif",
+      "reported_size": "1.1G"
+    },
+    {
+      "file": "dt-ros2-interface.sif",
+      "reported_size": "1003M"
+    },
+    {
+      "file": "kvstore.sif",
+      "reported_size": "530M",
+      "observed_source": "docker://duckietown/dt-kvstore:ente"
+    },
+    {
+      "file": "matrix.sif",
+      "reported_size": "802M"
+    },
+    {
+      "file": "px4.sif",
+      "reported_size": "1.4G"
+    }
+  ],
+  "huggingface": {
+    "repo_type": "dataset",
+    "repo_id": "ahdilaw/duckiedrone-hpc",
+    "original_revision": "673a8863876b34c8a6527b67a128fbc0d9d85feb"
+  }
+}

@@ -98,6 +98,16 @@ Do not expose the dashboard, ROSbridge or Code API to the public internet. End t
 | `repair-dashboard` | Restart dashboard and clean an orphaned PHP socket (disarm first) |
 | `repair-flight` | Repair PX4/MAVROS connection (disarm first; not a hover fix) |
 
+## Documentation
+
+- [Installation and fresh bootstrap](docs/installation.md)
+- [Architecture and ports](docs/architecture.md)
+- [Brown Oscar setup](docs/brown-oscar.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Known limitations and observed results](docs/known-limitations.md)
+- [Container distribution](containers/README.md)
+- [Maintainer release checklist](docs/release.md)
+
 ## Scope and attribution
 
 This repository contains the HPC adaptation only. The natural-language/MCP integration belongs in a separate project. Duckietown, Duckiematrix, ROS 2, PX4 and their respective upstream projects provide the simulation and flight software; we do not claim authorship of those components. The dashboard launch/filter files are adaptations of the upstream `dt-device-dashboard` image. See [LICENSE.md](LICENSE.md) for the outstanding licensing review. Do not publish or redistribute this candidate until that review is complete.
