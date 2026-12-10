@@ -1,0 +1,11 @@
+allow_partial_fov: null
+exposure: 100
+exposure_mode: sports
+fov: 160
+framerate: 30
+maker: Duckietown, Inc.
+model: Virtual
+res_h: 640
+res_w: 480
+rotation: 270
+use_hw_acceleration: null

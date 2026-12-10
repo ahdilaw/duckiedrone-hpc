@@ -1,0 +1,12 @@
+connectors:
+- address: 41
+  bus: 23
+- address: 41
+  bus: 11
+display_fragment_frequency: 0
+frequency: 30
+inter_measurement_period: null
+mode: LONG_RANGE
+sensor_model: VL53L1X
+sensor_name: bottom
+timing_budget: 33

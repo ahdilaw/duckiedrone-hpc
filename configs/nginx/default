@@ -1,0 +1,145 @@
+server {
+    listen 127.0.0.1:8080 default_server;
+    server_name localhost;
+
+    root /var/www/html/public_html;
+    index index.php;
+
+    error_log /dev/stdout warn;
+    access_log /dev/null;
+
+    charset utf-8;
+
+    #disable checking of client request body size
+    client_max_body_size 0;
+
+    location = /favicon.ico { log_not_found off; access_log off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    error_page 404 /index.php;
+
+    location /web-api/ {
+      rewrite ^/web-api/(.+)/(.+)/(.+)/(.+)$ /web-api/index.php?__apiversion__=$1&__service__=$2&__action__=$3&__format__=$4 last;
+      rewrite ^/web-api/(.+)/(.+)/(.+)$ /web-api/index.php?__error__=1 break;
+      rewrite ^/web-api/(.+)/(.+)$ /web-api/index.php?__error__=1 break;
+      rewrite ^/web-api/(.+)/$ /web-api/index.php?__error__=1 break;
+    }
+
+    location = /image.php {
+      rewrite ^(.*)$ /scripts/image.php last;
+    }
+
+    location = /css.php {
+      rewrite ^(.*)$ /scripts/css.php last;
+    }
+
+    location = /js.php {
+      rewrite ^(.*)$ /scripts/js.php last;
+    }
+
+    location = /script.php {
+      rewrite ^(.*)$ /scripts/script.php last;
+    }
+
+    location = /api/ros-config {
+        limit_except GET HEAD { deny all; }
+        fastcgi_pass unix:/run/php/php7.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME /user-data/packages/duckietown_duckiedrone/modules/renderers/endpoints/ros-config.php;
+        fastcgi_param QUERY_STRING $query_string;
+        include fastcgi_params;
+    }
+
+    location = /internal/rosbridge-auth {
+        internal;
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php7.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME /code/src/dt-device-dashboard/assets/rosbridge_auth.php;
+    }
+    location /rosbridge {
+        auth_request /internal/rosbridge-auth;
+        auth_request_set $ros_writer $upstream_http_x_robot_writer;
+        proxy_pass http://127.0.0.1:9001/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header X-Robot-Writer $ros_writer;
+        proxy_set_header Cookie $http_cookie;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        proxy_buffering off;
+    }
+    location = /internal/keyboard-controller-auth {
+        internal;
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php7.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME /user-data/packages/duckietown_duckiebot/tools/keyboard_controller_auth.php;
+    }
+    location ^~ /health/ {
+        proxy_pass http://127.0.0.1:8085/;
+        proxy_set_header Host $host;
+        proxy_read_timeout 60s;
+    }
+    location ^~ /files/ {
+        proxy_pass http://127.0.0.1:8082/;
+        proxy_set_header Host $host;
+        proxy_read_timeout 60s;
+        error_page 418 = @files_authenticated;
+        if ($request_method !~ ^(GET|HEAD)$) {
+            return 418;
+        }
+    }
+    location @files_authenticated {
+        internal;
+        auth_request /internal/keyboard-controller-auth;
+        proxy_set_header Host $host;
+        proxy_read_timeout 60s;
+        rewrite ^/files/(.*)$ /$1 break;
+        proxy_pass http://127.0.0.1:8082;
+    }
+    location ^~ /code/ {
+        proxy_pass http://127.0.0.1:8086/;
+        proxy_set_header Host $host;
+        proxy_read_timeout 60s;
+        error_page 418 = @code_authenticated;
+        if ($request_method !~ ^(GET|HEAD)$) {
+            return 418;
+        }
+    }
+    location @code_authenticated {
+        internal;
+        auth_request /internal/keyboard-controller-auth;
+        proxy_set_header Host $host;
+        proxy_read_timeout 60s;
+        rewrite ^/code/(.*)$ /$1 break;
+        proxy_pass http://127.0.0.1:8086;
+    }
+    location ^~ /ros/ {
+        proxy_pass http://127.0.0.1:8084/;
+        proxy_set_header Host $host;
+        proxy_read_timeout 60s;
+    }
+    location /keyboard-controller/ {
+        auth_request /internal/keyboard-controller-auth;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $http_connection;
+        rewrite ^/keyboard-controller/(.*)$ /$1 break;
+        proxy_pass http://172.17.0.1:8090;
+    }
+    location / {
+        if (!-e $request_filename){
+            rewrite ^(.*)$ /index.php?__arg__=$1 last;
+        }
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php/php7.4-fpm.sock;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        include fastcgi.conf;
+        fastcgi_read_timeout 3600;
+    }
+
+}
