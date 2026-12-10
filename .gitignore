@@ -1,0 +1,16 @@
+*.sif
+*.sif.*
+*.log
+*.tar.gz
+*.sid
+__pycache__/
+.cache/
+.venv/
+.env
+.env.*
+image-review/
+hf-staging/
+user-data/
+hpc-runtime/
+*.sock
+*.pid
