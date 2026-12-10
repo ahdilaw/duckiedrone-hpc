@@ -32,20 +32,22 @@ flowchart TD
 
 **Requirements:** Linux x86-64, a permitted single-node Slurm allocation, Apptainer (observed 1.4.5-2.el9), Python 3.11, standard Linux utilities, a graphical desktop for the renderer, and the nine compatible SIF images. We used 12 CPU cores and 32 GB RAM on a GPU node, but this did not guarantee stable flight. Reserve at least 15–20 GB disk for images, cache, dashboard data and logs. The simulator uses fixed ports and a fixed robot namespace, so use a trusted, isolated compute node and run only one stack per node and runtime directory.
 
-### 1. Prepare the runtime
+### 1. Download the containers and prepare the runtime
 
-Once the maintainer has published and pinned the reviewed image release, set `HF_REPO` and `HF_REVISION` (the immutable Hub commit SHA), then run:
+The nine SIF images are hosted at [ahdilaw/duckiedrone-hpc on Hugging Face](https://huggingface.co/datasets/ahdilaw/duckiedrone-hpc). Use the images only when their redistribution and use are authorized. If the dataset is private, authorized users must first authenticate with `hf auth login`.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install huggingface_hub duckietown-shell
-export HF_REPO=OWNER/duckiedrone-containers
-export HF_REVISION=REPLACE_WITH_40_CHARACTER_COMMIT_SHA
-./install.sh --download
+source ./duckie-env.sh
+./scripts/download-images.sh
+./install.sh --local
 ```
 
-These are placeholders, not a live image release. The installer intentionally refuses to proceed without the trusted `containers/SHA256SUMS` file. If you have the original images, put them in your chosen `SIF` directory, populate the reviewed checksums as described in [containers/README.md](containers/README.md), and use `./install.sh --local` instead. Do not install into a live simulation directory. See [installation](docs/installation.md) for the dashboard seed and Python/DTS setup.
+The download is a separate step. The installer requires the nine nonempty SIF files but does not require a checksum manifest. To reproduce the original uploaded image set, set `HF_REVISION=673a8863876b34c8a6527b67a128fbc0d9d85feb` before downloading. By default the download script uses `main`, which can change; newer images are not necessarily compatible. Optional checksum verification is documented in [containers/README.md](containers/README.md).
+
+If you already have compatible images, place them in `$SIF` (default `$HOME/scratch/duckiedrone-hpc`) and skip the download. Do not install into a live simulation directory. See [installation](docs/installation.md) for the dashboard seed and Python/DTS setup.
 
 ### 2. Start on the compute node
 
